@@ -1,0 +1,24 @@
+{
+  "name": "My 2027 Life Planner",
+  "short_name": "2027 Planner",
+  "description": "Complete interactive digital life planner and tracker for 2027",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F5F0E6",
+  "theme_color": "#8B7355",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

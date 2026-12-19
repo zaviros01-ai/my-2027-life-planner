@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#8B7355" />
+  <meta name="description" content="My 2027 Digital Life Planner & Interactive Tracker" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>My 2027 Life Planner</title>
+  <style>
+    :root {
+      --beige: #F5F0E6;
+      --cream: #FAF7F2;
+      --soft-brown: #8B7355;
+      --dark-brown: #5C4033;
+      --muted: #A89F91;
+      --white: #FFFFFF;
+      --success: #6B8E6B;
+      --warning: #C9A66B;
+      --border: #E8E0D5;
+      --shadow: 0 2px 12px rgba(92, 64, 51, 0.08);
+      --radius: 12px;
+      --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: var(--font);
+      background: var(--beige);
+      color: var(--dark-brown);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    #app { min-height: 100%; display: flex; flex-direction: column; }
+    header {
+      background: var(--soft-brown);
+      color: var(--cream);
+      padding: 0.75rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .header-title { font-size: 1.1rem; font-weight: 600; letter-spacing: 0.02em; }
+    .header-actions { display: flex; gap: 0.4rem; }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: var(--cream);
+      color: var(--dark-brown);
+      font-weight: 500;
+      transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.8; }
+    .btn-primary { background: var(--dark-brown); color: var(--cream); }
+    .btn-ghost { background: transparent; color: var(--cream); border: 1px solid rgba(255,255,255,0.3); }
+    .btn-sm { padding: 0.3rem 0.55rem; font-size: 0.8rem; }
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 0.4rem 0 calc(0.4rem + env(safe-area-inset-bottom));
+      z-index: 100;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.04);
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.7rem;
+      cursor: pointer;
+      padding: 0.3rem 0.5rem;
+      min-width: 56px;
+    }
+    .nav-item.active { color: var(--soft-brown); font-weight: 600; }
+    .nav-item svg { width: 22px; height: 22px; }
+    main {
+      flex: 1;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1rem 1rem 5.5rem;
+    }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      margin-bottom: 0.9rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .card h2, .card h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+      color: var(--dark-brown);
+    }
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+    .progress-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.35rem 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--soft-brown);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+    .progress-fill.success { background: var(--success); }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.35rem 0;
+      font-size: 0.9rem;
+    }
+    .stat-value { font-weight: 600; color: var(--soft-brown); }
+    .date-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .date-nav .date-display {
+      flex: 1;
+      text-align: center;
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+    .date-nav .weekday {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    .task-list { list-style: none; }
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .task-item:last-child { border-bottom: none; }
+    .task-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--soft-brown);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .task-content { flex: 1; min-width: 0; }
+    .task-time {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .task-name {
+      font-size: 0.9rem;
+      border: none;
+      background: transparent;
+      width: 100%;
+      color: var(--dark-brown);
+      font-family: inherit;
+      padding: 0;
+    }
+    .task-name:focus {
+      outline: none;
+      background: var(--cream);
+      border-radius: 4px;
+      padding: 0.15rem 0.3rem;
+    }
+    .task-name.done { text-decoration: line-through; color: var(--muted); }
+    .task-actions { display: flex; gap: 0.25rem; }
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0.2rem;
+      font-size: 0.9rem;
+    }
+    .icon-btn:hover { color: var(--dark-brown); }
+    textarea, input[type="text"], input[type="date"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: var(--cream);
+      color: var(--dark-brown);
+      resize: vertical;
+    }
+    textarea:focus, input:focus {
+      outline: none;
+      border-color: var(--soft-brown);
+    }
+    .priorities input {
+      margin-bottom: 0.4rem;
+    }
+    .warning-box {
+      background: #FDF6E9;
+      border: 1px solid var(--warning);
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+      color: #7A5C2E;
+      margin-bottom: 1rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem;
+    }
+    @media (max-width: 480px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .habit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 0.5rem;
+    }
+    .habit-cell {
+      background: var(--cream);
+      border-radius: 8px;
+      padding: 0.5rem;
+      text-align: center;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+    }
+    .habit-cell.done { background: #E8F0E8; border-color: var(--success); }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+    .cal-header { font-weight: 600; color: var(--muted); padding: 0.3rem 0; }
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      cursor: pointer;
+      background: var(--cream);
+      border: 1px solid transparent;
+    }
+    .cal-day:hover { border-color: var(--soft-brown); }
+    .cal-day.today { background: var(--soft-brown); color: var(--cream); font-weight: 600; }
+    .cal-day.has-data { border-color: var(--border); }
+    .cal-day.selected { outline: 2px solid var(--soft-brown); }
+    .cal-day.empty { background: transparent; cursor: default; }
+    .cal-day.partial { background: #F5EDE0; }
+    .cal-day.complete { background: #D4E5D4; }
+    .badge {
+      display: inline-block;
+      background: var(--cream);
+      color: var(--soft-brown);
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .skill-badge {
+      background: var(--soft-brown);
+      color: var(--cream);
+      padding: 0.35rem 0.7rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 2rem 1rem;
+      font-size: 0.95rem;
+    }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 1rem;
+    }
+    .modal {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      max-width: 400px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .modal h3 { margin-bottom: 0.75rem; }
+    .modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1rem; }
+    .hidden { display: none !important; }
+    .add-task-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .add-task-row input { flex: 1; }
+    .profile-grid {
+      display: grid;
+      gap: 0.5rem;
+    }
+    .profile-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.4rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .profile-item:last-child { border-bottom: none; }
+    .label { color: var(--muted); }
+    .week-summary, .month-summary { font-size: 0.9rem; }
+    .reflection textarea { min-height: 80px; }
+    .install-banner {
+      background: var(--soft-brown);
+      color: var(--cream);
+      padding: 0.7rem 1rem;
+      text-align: center;
+      font-size: 0.85rem;
+      display: none;
+    }
+    .install-banner.show { display: block; }
+    .install-banner button {
+      margin-left: 0.5rem;
+      background: var(--cream);
+      color: var(--dark-brown);
+      border: none;
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .toast {
+      position: fixed;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--dark-brown);
+      color: var(--cream);
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      z-index: 300;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="installBanner" class="install-banner">
+      Install My 2027 Life Planner for offline use
+      <button id="installBtn">Install</button>
+      <button id="dismissInstall" style="background:transparent;color:inherit;border:1px solid rgba(255,255,255,0.4);">Later</button>
+    </div>
+    <header>
+      <div class="header-inner">
+        <div class="header-title">My 2027 Life Planner</div>
+        <div class="header-actions">
+          <button class="btn btn-ghost btn-sm" id="exportBtn" title="Export data">Export</button>
+          <button class="btn btn-ghost btn-sm" id="importBtn" title="Import data">Import</button>
+          <input type="file" id="importFile" accept=".json" class="hidden" />
+        </div>
+      </div>
+    </header>
+    <main id="mainContent">
+      <!-- DASHBOARD VIEW -->
+      <div id="view-dashboard" class="view active">
+        <div class="card">
+          <div class="section-title">Today</div>
+          <div id="dashTodayDate" style="font-size:1.15rem;font-weight:600;margin-bottom:0.4rem;"></div>
+          <div class="stat-row"><span>Completed tasks</span><span class="stat-value" id="dashCompleted">0 / 0</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="dashProgressBar" style="width:0%"></div></div>
+          <div class="stat-row"><span>Daily completion</span><span class="stat-value" id="dashPct">0%</span></div>
+        </div>
+        <div class="card">
+          <div class="section-title">Current Focus</div>
+          <div style="margin-bottom:0.6rem;"><span class="skill-badge" id="dashActiveSkill">—</span></div>
+          <div class="stat-row"><span>Active skill hours (today)</span><span class="stat-value" id="dashSkillHours">0h</span></div>
+          <div class="stat-row"><span>University hours (today)</span><span class="stat-value" id="dashUniHours">0h</span></div>
+          <div class="stat-row"><span>English hours (today)</span><span class="stat-value" id="dashEngHours">0h</span></div>
+        </div>
+        <div class="card">
+          <div class="section-title">Progress Overview</div>
+          <div class="stat-row"><span>Current week</span><span class="stat-value" id="dashWeek">—</span></div>
+          <div class="stat-row"><span>Current month</span><span class="stat-value" id="dashMonth">—</span></div>
+          <div class="stat-row"><span>Days with activity</span><span class="stat-value" id="dashDaysActive">0</span></div>
+          <div class="stat-row"><span>Habit consistency (month)</span><span class="stat-value" id="dashHabitCons">0%</span></div>
+          <div class="stat-row"><span>Yearly progress</span><span class="stat-value" id="dashYearly">0%</span></div>
+          <div class="progress-bar"><div class="progress-fill success" id="dashYearlyBar" style="width:0%"></div></div>
+        </div>
+        <div class="warning-box">
+          <strong>Sleep note:</strong> Your schedule provides 6 hours of sleep (10:00 PM – 4:00 AM). This is below the usual adult recommendation of 7–9 hours. The timetable is kept as you specified.
+        </div>
+        <div class="card">
+          <div class="section-title">Quick Actions</div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+            <button class="btn btn-primary" onclick="navigateTo('daily')">Open Today</button>
+            <button class="btn" onclick="navigateTo('habits')">Habit Tracker</button>
+            <button class="btn" onclick="navigateTo('calendar')">Calendar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAILY VIEW -->
+      <div id="view-daily" class="view">
+        <div class="date-nav">
+          <button class="btn btn-sm" id="prevDay">‹ Prev</button>
+          <div class="date-display">
+            <span id="dailyDateLabel">—</span>
+            <span class="weekday" id="dailyWeekday"></span>
+          </div>
+          <button class="btn btn-sm" id="nextDay">Next ›</button>
+        </div>
+        <div style="text-align:center;margin-bottom:0.8rem;">
+          <input type="date" id="dailyDatePicker" min="2026-12-20" max="2027-12-31" style="width:auto;display:inline-block;" />
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+            <span class="section-title" style="margin:0;">Active Skill</span>
+            <span class="skill-badge" id="dailySkillBadge">—</span>
+          </div>
+          <div class="stat-row"><span>Daily productivity</span><span class="stat-value" id="dailyPct">0%</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="dailyProgressBar" style="width:0%"></div></div>
+          <div class="grid-2" style="margin-top:0.5rem;">
+            <div class="stat-row"><span>Skill</span><span class="stat-value" id="dailySkillProg">0%</span></div>
+            <div class="stat-row"><span>University</span><span class="stat-value" id="dailyUniProg">0%</span></div>
+            <div class="stat-row"><span>English</span><span class="stat-value" id="dailyEngProg">0%</span></div>
+            <div class="stat-row"><span>Exercise</span><span class="stat-value" id="dailyExProg">—</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Top 3 Priorities</h3>
+          <div class="priorities">
+            <input type="text" id="pri1" placeholder="Priority 1" />
+            <input type="text" id="pri2" placeholder="Priority 2" />
+            <input type="text" id="pri3" placeholder="Priority 3" />
+          </div>
+        </div>
+        <div class="card">
+          <h3>Daily Timetable</h3>
+          <ul class="task-list" id="taskList"></ul>
+          <div class="add-task-row">
+            <input type="text" id="newTaskName" placeholder="Add custom task…" />
+            <button class="btn btn-primary btn-sm" id="addTaskBtn">Add</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Today's Achievements</h3>
+          <textarea id="achievements" rows="3" placeholder="What did you accomplish today?"></textarea>
+        </div>
+        <div class="card">
+          <h3>Areas to Improve Tomorrow</h3>
+          <textarea id="improve" rows="3" placeholder="What can be better?"></textarea>
+        </div>
+        <div class="card">
+          <h3>Personal Notes</h3>
+          <textarea id="notes" rows="4" placeholder="Notes for this day…"></textarea>
+        </div>
+      </div>
+
+      <!-- WEEKLY VIEW -->
+      <div id="view-weekly" class="view">
+        <div class="date-nav">
+          <button class="btn btn-sm" id="prevWeek">‹ Prev</button>
+          <div class="date-display"><span id="weekLabel">—</span></div>
+          <button class="btn btn-sm" id="nextWeek">Next ›</button>
+        </div>
+        <div class="card">
+          <h3>Weekly Goals</h3>
+          <textarea id="weekGoals" rows="3" placeholder="Goals for this week…"></textarea>
+        </div>
+        <div class="card week-summary">
+          <div class="section-title">This Week's Stats</div>
+          <div class="stat-row"><span>Active skill study hours</span><span class="stat-value" id="weekSkillH">0h</span></div>
+          <div class="stat-row"><span>University study hours</span><span class="stat-value" id="weekUniH">0h</span></div>
+          <div class="stat-row"><span>English practice hours</span><span class="stat-value" id="weekEngH">0h</span></div>
+          <div class="stat-row"><span>Exercise consistency</span><span class="stat-value" id="weekEx">0/7</span></div>
+          <div class="stat-row"><span>Quran consistency</span><span class="stat-value" id="weekQuran">0/7</span></div>
+          <div class="stat-row"><span>Completed tasks</span><span class="stat-value" id="weekDone">0</span></div>
+          <div class="stat-row"><span>Incomplete tasks</span><span class="stat-value" id="weekTodo">0</span></div>
+          <div class="stat-row"><span>Weekly productivity</span><span class="stat-value" id="weekPct">0%</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="weekProgressBar" style="width:0%"></div></div>
+        </div>
+        <div class="card">
+          <h3>Weekly Reflection</h3>
+          <textarea id="weekReflection" rows="4" placeholder="Reflect on the week…"></textarea>
+        </div>
+        <div class="card">
+          <h3>Days Overview</h3>
+          <div id="weekDaysList"></div>
+        </div>
+      </div>
+
+      <!-- MONTHLY VIEW -->
+      <div id="view-monthly" class="view">
+        <div class="date-nav">
+          <button class="btn btn-sm" id="prevMonth">‹ Prev</button>
+          <div class="date-display"><span id="monthLabel">—</span></div>
+          <button class="btn btn-sm" id="nextMonth">Next ›</button>
+        </div>
+        <div class="card">
+          <div class="section-title">Active Skill this Month</div>
+          <span class="skill-badge" id="monthSkillBadge">—</span>
+        </div>
+        <div class="card">
+          <h3>Monthly Calendar</h3>
+          <div class="calendar-grid" id="monthCalGrid"></div>
+        </div>
+        <div class="card">
+          <h3>Monthly Goals</h3>
+          <textarea id="monthGoals" rows="3" placeholder="Goals for this month…"></textarea>
+        </div>
+        <div class="card">
+          <h3>Important Dates</h3>
+          <textarea id="monthImportant" rows="2" placeholder="Key dates / events…"></textarea>
+        </div>
+        <div class="card month-summary">
+          <div class="section-title">Monthly Stats</div>
+          <div class="stat-row"><span>Total study hours</span><span class="stat-value" id="monthStudyH">0h</span></div>
+          <div class="stat-row"><span>Skill development hours</span><span class="stat-value" id="monthSkillH">0h</span></div>
+          <div class="stat-row"><span>University study hours</span><span class="stat-value" id="monthUniH">0h</span></div>
+          <div class="stat-row"><span>Habit completion</span><span class="stat-value" id="monthHabitPct">0%</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="monthHabitBar" style="width:0%"></div></div>
+        </div>
+        <div class="card">
+          <h3>Monthly Achievements</h3>
+          <textarea id="monthAchievements" rows="3" placeholder="Achievements this month…"></textarea>
+        </div>
+        <div class="card">
+          <h3>Monthly Reflection</h3>
+          <textarea id="monthReflection" rows="4" placeholder="Reflect on the month…"></textarea>
+        </div>
+      </div>
+
+      <!-- HABITS VIEW -->
+      <div id="view-habits" class="view">
+        <div class="date-nav">
+          <button class="btn btn-sm" id="prevHabitMonth">‹ Prev</button>
+          <div class="date-display"><span id="habitMonthLabel">—</span></div>
+          <button class="btn btn-sm" id="nextHabitMonth">Next ›</button>
+        </div>
+        <div class="card">
+          <div class="stat-row"><span>Monthly habit completion</span><span class="stat-value" id="habitMonthPct">0%</span></div>
+          <div class="progress-bar"><div class="progress-fill success" id="habitMonthBar" style="width:0%"></div></div>
+        </div>
+        <div id="habitTracker"></div>
+      </div>
+
+      <!-- CALENDAR VIEW -->
+      <div id="view-calendar" class="view">
+        <div class="card">
+          <h3>2027 Yearly Overview</h3>
+          <div id="yearOverview"></div>
+        </div>
+        <div class="card">
+          <h3>Jump to Date</h3>
+          <input type="date" id="jumpDate" min="2026-12-20" max="2027-12-31" />
+          <button class="btn btn-primary" style="margin-top:0.5rem;width:100%;" id="jumpBtn">Go to Date</button>
+        </div>
+      </div>
+
+      <!-- PROFILE VIEW -->
+      <div id="view-profile" class="view">
+        <div class="card">
+          <h3>Personal Profile</h3>
+          <div class="profile-grid">
+            <div class="profile-item"><span class="label">Education</span><span>BS Information Technology</span></div>
+            <div class="profile-item"><span class="label">Current Semester</span><span>5th Semester</span></div>
+            <div class="profile-item"><span class="label">CGPA</span><span>3.52 / 4.00</span></div>
+            <div class="profile-item"><span class="label">Institute</span><span>Superior College, Phalia (GCUF affiliated)</span></div>
+            <div class="profile-item"><span class="label">Expected Graduation</span><span>2028</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Main Goals</h3>
+          <ol style="padding-left:1.2rem;font-size:0.9rem;">
+            <li style="margin-bottom:0.35rem;">Mobile Application Development</li>
+            <li style="margin-bottom:0.35rem;">Full-Stack Web Development</li>
+            <li style="margin-bottom:0.35rem;">University Studies</li>
+            <li style="margin-bottom:0.35rem;">English Language Improvement</li>
+            <li style="margin-bottom:0.35rem;">Quran Recitation and Tafseer</li>
+            <li style="margin-bottom:0.35rem;">Physical Health and Exercise</li>
+            <li style="margin-bottom:0.35rem;">Personal Discipline and Time Management</li>
+            <li style="margin-bottom:0.35rem;">Financial Independence and Personal Growth</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Skill Phases</h3>
+          <div class="stat-row"><span>Jan – Mar 2027</span><span class="badge">Mobile Application Development</span></div>
+          <div class="stat-row"><span>Apr – Jun 2027</span><span class="badge">Full-Stack Web Development</span></div>
+          <div class="stat-row"><span>Jul – Dec 2027</span>
+            <input type="text" id="phase3SkillName" style="width:auto;max-width:180px;display:inline-block;padding:0.25rem 0.5rem;" placeholder="My New Skill" />
+          </div>
+          <p style="font-size:0.8rem;color:var(--muted);margin-top:0.5rem;">No two technical skills are scheduled simultaneously. Phase 3 name is editable.</p>
+        </div>
+        <div class="card">
+          <h3>Data Management</h3>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.7rem;">All data is stored locally in your browser. Export regularly for backup.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+            <button class="btn btn-primary" id="exportBtn2">Export JSON</button>
+            <button class="btn" id="importBtn2">Import JSON</button>
+            <button class="btn" id="resetBtn" style="color:#a44;">Reset All Data</button>
+          </div>
+        </div>
+        <div class="warning-box">
+          <strong>Sleep schedule:</strong> Wake 4:00 AM · Sleep 10:00 PM · 6 hours total. Below the recommended 7–9 hours for adults. Schedule kept unchanged per your request.
+        </div>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Home
+      </button>
+      <button class="nav-item" data-view="daily">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Daily
+      </button>
+      <button class="nav-item" data-view="weekly">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+        Weekly
+      </button>
+      <button class="nav-item" data-view="monthly">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Monthly
+      </button>
+      <button class="nav-item" data-view="habits">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Habits
+      </button>
+      <button class="nav-item" data-view="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile
+      </button>
+    </nav>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ========== CONSTANTS & TIMETABLE ==========
+    const START_DATE = '2026-12-20';
+    const END_DATE = '2027-12-31';
+    const STORAGE_KEY = 'my2027LifePlanner_v1';
+
+    const FIXED_TIMETABLE = [
+      { time: '4:00–4:15 AM', name: 'Wake up and freshen up', category: 'habit', habitKey: 'wake' },
+      { time: '4:15–4:45 AM', name: 'Tahajjud', category: 'habit', habitKey: 'tahajjud' },
+      { time: '4:45–5:25 AM', name: 'Quran Recitation and Tasbeeh', category: 'habit', habitKey: 'quran' },
+      { time: '5:25–5:35 AM', name: 'Prepare for Fajr', category: 'habit', habitKey: null },
+      { time: '5:35–6:00 AM', name: 'Fajr Prayer and Azkar', category: 'habit', habitKey: 'fajr' },
+      { time: '6:00–6:30 AM', name: 'Exercise', category: 'habit', habitKey: 'exercise' },
+      { time: '6:30–7:00 AM', name: 'Shower and Skincare', category: 'habit', habitKey: 'skincare' },
+      { time: '7:00–7:45 AM', name: 'English Learning', category: 'english', habitKey: 'english' },
+      { time: '7:45–8:00 AM', name: 'Free Time', category: 'other', habitKey: null },
+      { time: '8:00–8:30 AM', name: 'Breakfast', category: 'other', habitKey: null },
+      { time: '8:30–10:30 AM', name: 'Active Skill Learning', category: 'skill', habitKey: 'skill', hours: 2 },
+      { time: '10:30–10:45 AM', name: 'Break', category: 'other', habitKey: null },
+      { time: '10:45 AM–12:15 PM', name: 'Active Skill Learning', category: 'skill', habitKey: 'skill', hours: 1.5 },
+      { time: '12:15–1:00 PM', name: 'University Studies', category: 'university', habitKey: 'university', hours: 0.75 },
+      { time: '1:00–2:00 PM', name: 'University Studies, Prayer and Personal Time', category: 'university', habitKey: 'university', hours: 1 },
+      { time: '2:00–2:30 PM', name: 'Lunch', category: 'other', habitKey: null },
+      { time: '2:30–3:00 PM', name: 'Rest', category: 'other', habitKey: null },
+      { time: '3:00–4:30 PM', name: 'University Studies', category: 'university', habitKey: 'university', hours: 1.5 },
+      { time: '4:30–5:00 PM', name: 'University Revision', category: 'university', habitKey: 'university', hours: 0.5 },
+      { time: '5:00–5:45 PM', name: 'English Speaking and Practice', category: 'english', habitKey: 'english', hours: 0.75 },
+      { time: '5:45–6:30 PM', name: 'Active Skill Learning / Practical Practice', category: 'skill', habitKey: 'skill', hours: 0.75 },
+      { time: '6:30–7:00 PM', name: 'Personal Time and Prayer', category: 'other', habitKey: null },
+      { time: '7:00–7:30 PM', name: 'Dinner', category: 'other', habitKey: null },
+      { time: '7:30–8:15 PM', name: 'University Revision', category: 'university', habitKey: 'university', hours: 0.75 },
+      { time: '8:15–8:30 PM', name: 'Skincare', category: 'habit', habitKey: 'skincare' },
+      { time: '8:30–9:00 PM', name: 'Next-Day Planning', category: 'other', habitKey: null },
+      { time: '9:00–10:00 PM', name: 'Sleep Preparation', category: 'other', habitKey: null },
+      { time: '10:00 PM', name: 'Sleep', category: 'habit', habitKey: 'sleep' }
+    ];
+
+    const HABITS = [
+      { key: 'wake', label: 'Wake up at 4 AM' },
+      { key: 'tahajjud', label: 'Tahajjud' },
+      { key: 'quran', label: 'Quran and Tasbeeh' },
+      { key: 'fajr', label: 'Fajr and Azkar' },
+      { key: 'exercise', label: 'Exercise' },
+      { key: 'english', label: 'English learning' },
+      { key: 'skill', label: 'Active Skill Learning' },
+      { key: 'university', label: 'University Studies' },
+      { key: 'skincare', label: 'Skincare' },
+      { key: 'sleep', label: 'Sleep at scheduled time' }
+    ];
+
+    // ========== STATE ==========
+    let state = {
+      phase3Skill: 'My New Skill',
+      days: {},
+      weeks: {},
+      months: {}
+    };
+    let currentDate = null; // YYYY-MM-DD
+    let currentWeekStart = null;
+    let currentMonth = null; // YYYY-MM
+    let currentHabitMonth = null;
+
+    // ========== DATE UTILITIES ==========
+    function parseDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function formatDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    function formatDisplay(str) {
+      const d = parseDate(str);
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+    function weekdayName(str) {
+      return parseDate(str).toLocaleDateString('en-US', { weekday: 'long' });
+    }
+    function addDays(str, n) {
+      const d = parseDate(str);
+      d.setDate(d.getDate() + n);
+      return formatDate(d);
+    }
+    function isInRange(str) {
+      return str >= START_DATE && str <= END_DATE;
+    }
+    function getAllDates() {
+      const dates = [];
+      let d = START_DATE;
+      while (d <= END_DATE) {
+        dates.push(d);
+        d = addDays(d, 1);
+      }
+      return dates;
+    }
+    function getWeekStart(str) {
+      const d = parseDate(str);
+      const day = d.getDay(); // 0=Sun
+      const diff = day === 0 ? -6 : 1 - day; // Monday start
+      d.setDate(d.getDate() + diff);
+      return formatDate(d);
+    }
+    function getWeekDates(weekStart) {
+      const dates = [];
+      for (let i = 0; i < 7; i++) dates.push(addDays(weekStart, i));
+      return dates;
+    }
+    function getMonthKey(str) {
+      return str.slice(0, 7);
+    }
+    function getActiveSkill(dateStr) {
+      if (dateStr < '2027-01-01') return 'Preparation / Mobile App Dev';
+      const m = parseInt(dateStr.slice(5, 7), 10);
+      if (m >= 1 && m <= 3) return 'Mobile Application Development';
+      if (m >= 4 && m <= 6) return 'Full-Stack Web Development';
+      return state.phase3Skill || 'My New Skill';
+    }
+
+    // ========== DATA LAYER ==========
+    function createEmptyDay(dateStr) {
+      const tasks = FIXED_TIMETABLE.map((t, i) => ({
+        id: `fixed-${i}`,
+        time: t.time,
+        name: t.name,
+        completed: false,
+        category: t.category,
+        habitKey: t.habitKey,
+        hours: t.hours || 0,
+        fixed: true
+      }));
+      return {
+        tasks,
+        priorities: ['', '', ''],
+        notes: '',
+        achievements: '',
+        improve: '',
+        customTasks: []
+      };
+    }
+
+    function ensureDay(dateStr) {
+      if (!state.days[dateStr]) {
+        state.days[dateStr] = createEmptyDay(dateStr);
+      }
+      return state.days[dateStr];
+    }
+
+    function ensureWeek(weekStart) {
+      if (!state.weeks[weekStart]) {
+        state.weeks[weekStart] = { goals: '', reflection: '' };
+      }
+      return state.weeks[weekStart];
+    }
+
+    function ensureMonth(monthKey) {
+      if (!state.months[monthKey]) {
+        state.months[monthKey] = { goals: '', important: '', achievements: '', reflection: '' };
+      }
+      return state.months[monthKey];
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Save failed', e);
+        showToast('Save failed – storage may be full');
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = Object.assign(state, parsed);
+          if (!state.days) state.days = {};
+          if (!state.weeks) state.weeks = {};
+          if (!state.months) state.months = {};
+          if (!state.phase3Skill) state.phase3Skill = 'My New Skill';
+        }
+      } catch (e) {
+        console.error('Load failed', e);
+      }
+    }
+
+    function initAllDays() {
+      // Lazily create; only pre-create is expensive. We ensure on access.
+      // But verify count for the requirement.
+      const all = getAllDates();
+      if (all.length !== 377) {
+        console.warn('Date count mismatch:', all.length);
+      }
+    }
+
+    // ========== PROGRESS CALCULATIONS ==========
+    function getDayTasks(day) {
+      return [...(day.tasks || []), ...(day.customTasks || [])];
+    }
+
+    function dayStats(dateStr) {
+      const day = ensureDay(dateStr);
+      const tasks = getDayTasks(day);
+      const total = tasks.length;
+      const done = tasks.filter(t => t.completed).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      let skillH = 0, uniH = 0, engH = 0;
+      tasks.forEach(t => {
+        if (!t.completed) return;
+        if (t.category === 'skill') skillH += t.hours || 0;
+        if (t.category === 'university') uniH += t.hours || 0;
+        if (t.category === 'english') engH += t.hours || 0;
+      });
+
+      const skillTasks = tasks.filter(t => t.category === 'skill');
+      const uniTasks = tasks.filter(t => t.category === 'university');
+      const engTasks = tasks.filter(t => t.category === 'english');
+      const skillPct = skillTasks.length ? Math.round(skillTasks.filter(t => t.completed).length / skillTasks.length * 100) : 0;
+      const uniPct = uniTasks.length ? Math.round(uniTasks.filter(t => t.completed).length / uniTasks.length * 100) : 0;
+      const engPct = engTasks.length ? Math.round(engTasks.filter(t => t.completed).length / engTasks.length * 100) : 0;
+
+      const exerciseDone = tasks.some(t => t.habitKey === 'exercise' && t.completed);
+      const quranDone = tasks.some(t => t.habitKey === 'quran' && t.completed);
+
+      return { total, done, pct, skillH, uniH, engH, skillPct, uniPct, engPct, exerciseDone, quranDone };
+    }
+
+    function weekStats(weekStart) {
+      const dates = getWeekDates(weekStart).filter(isInRange);
+      let skillH = 0, uniH = 0, engH = 0, done = 0, total = 0, ex = 0, quran = 0;
+      dates.forEach(d => {
+        const s = dayStats(d);
+        skillH += s.skillH;
+        uniH += s.uniH;
+        engH += s.engH;
+        done += s.done;
+        total += s.total;
+        if (s.exerciseDone) ex++;
+        if (s.quranDone) quran++;
+      });
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      return { skillH, uniH, engH, done, total, todo: total - done, pct, ex, quran, days: dates.length };
+    }
+
+    function monthStats(monthKey) {
+      const all = getAllDates().filter(d => d.startsWith(monthKey));
+      let skillH = 0, uniH = 0, studyH = 0, habitDone = 0, habitTotal = 0;
+      all.forEach(d => {
+        const s = dayStats(d);
+        skillH += s.skillH;
+        uniH += s.uniH;
+        studyH += s.skillH + s.uniH + s.engH;
+        // habits
+        const day = ensureDay(d);
+        const tasks = getDayTasks(day);
+        HABITS.forEach(h => {
+          habitTotal++;
+          const matched = tasks.filter(t => t.habitKey === h.key);
+          if (matched.length && matched.every(t => t.completed)) habitDone++;
+          else if (matched.some(t => t.completed) && h.key !== 'skill' && h.key !== 'university' && h.key !== 'english') {
+            // partial credit for single-slot habits
+            if (matched.some(t => t.completed)) habitDone++;
+          }
+        });
+      });
+      // simpler habit count: per habit key if any related task completed
+      habitDone = 0; habitTotal = 0;
+      all.forEach(d => {
+        const day = ensureDay(d);
+        const tasks = getDayTasks(day);
+        HABITS.forEach(h => {
+          habitTotal++;
+          if (tasks.some(t => t.habitKey === h.key && t.completed)) habitDone++;
+        });
+      });
+      const habitPct = habitTotal ? Math.round((habitDone / habitTotal) * 100) : 0;
+      return { skillH, uniH, studyH, habitPct, days: all.length };
+    }
+
+    function yearlyProgress() {
+      const all = getAllDates();
+      let activeDays = 0;
+      all.forEach(d => {
+        const s = dayStats(d);
+        if (s.done > 0) activeDays++;
+      });
+      return { activeDays, total: all.length, pct: Math.round((activeDays / all.length) * 100) };
+    }
+
+    // ========== RENDER HELPERS ==========
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function navigateTo(view) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + view).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => {
+        n.classList.toggle('active', n.dataset.view === view);
+      });
+      if (view === 'dashboard') renderDashboard();
+      if (view === 'daily') renderDaily();
+      if (view === 'weekly') renderWeekly();
+      if (view === 'monthly') renderMonthly();
+      if (view === 'habits') renderHabits();
+      if (view === 'calendar') renderCalendar();
+      if (view === 'profile') renderProfile();
+    }
+
+    // ========== DASHBOARD ==========
+    function renderDashboard() {
+      const today = formatDate(new Date());
+      let d = today;
+      if (d < START_DATE) d = START_DATE;
+      if (d > END_DATE) d = END_DATE;
+      // Prefer today if in range, else closest
+      currentDate = isInRange(today) ? today : (today < START_DATE ? START_DATE : END_DATE);
+
+      const s = dayStats(currentDate);
+      document.getElementById('dashTodayDate').textContent = formatDisplay(currentDate) + ' · ' + weekdayName(currentDate);
+      document.getElementById('dashCompleted').textContent = `${s.done} / ${s.total}`;
+      document.getElementById('dashPct').textContent = s.pct + '%';
+      document.getElementById('dashProgressBar').style.width = s.pct + '%';
+      document.getElementById('dashActiveSkill').textContent = getActiveSkill(currentDate);
+      document.getElementById('dashSkillHours').textContent = s.skillH.toFixed(1) + 'h';
+      document.getElementById('dashUniHours').textContent = s.uniH.toFixed(1) + 'h';
+      document.getElementById('dashEngHours').textContent = s.engH.toFixed(1) + 'h';
+
+      const ws = getWeekStart(currentDate);
+      const weekDates = getWeekDates(ws);
+      document.getElementById('dashWeek').textContent = formatDisplay(weekDates[0]) + ' – ' + formatDisplay(weekDates[6]);
+      document.getElementById('dashMonth').textContent = parseDate(currentDate).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+      const yp = yearlyProgress();
+      document.getElementById('dashDaysActive').textContent = yp.activeDays + ' / ' + yp.total;
+      document.getElementById('dashYearly').textContent = yp.pct + '%';
+      document.getElementById('dashYearlyBar').style.width = yp.pct + '%';
+
+      const mk = getMonthKey(currentDate);
+      const ms = monthStats(mk);
+      document.getElementById('dashHabitCons').textContent = ms.habitPct + '%';
+    }
+
+    // ========== DAILY ==========
+    function renderDaily() {
+      if (!currentDate || !isInRange(currentDate)) {
+        const t = formatDate(new Date());
+        currentDate = isInRange(t) ? t : START_DATE;
+      }
+      const day = ensureDay(currentDate);
+      document.getElementById('dailyDateLabel').textContent = formatDisplay(currentDate);
+      document.getElementById('dailyWeekday').textContent = weekdayName(currentDate);
+      document.getElementById('dailyDatePicker').value = currentDate;
+      document.getElementById('dailySkillBadge').textContent = getActiveSkill(currentDate);
+
+      const s = dayStats(currentDate);
+      document.getElementById('dailyPct').textContent = s.pct + '%';
+      document.getElementById('dailyProgressBar').style.width = s.pct + '%';
+      document.getElementById('dailySkillProg').textContent = s.skillPct + '%';
+      document.getElementById('dailyUniProg').textContent = s.uniPct + '%';
+      document.getElementById('dailyEngProg').textContent = s.engPct + '%';
+      document.getElementById('dailyExProg').textContent = s.exerciseDone ? 'Done' : '—';
+
+      document.getElementById('pri1').value = day.priorities[0] || '';
+      document.getElementById('pri2').value = day.priorities[1] || '';
+      document.getElementById('pri3').value = day.priorities[2] || '';
+      document.getElementById('achievements').value = day.achievements || '';
+      document.getElementById('improve').value = day.improve || '';
+      document.getElementById('notes').value = day.notes || '';
+
+      const list = document.getElementById('taskList');
+      list.innerHTML = '';
+      const allTasks = getDayTasks(day);
+      allTasks.forEach((task, idx) => {
+        const li = document.createElement('li');
+        li.className = 'task-item';
+        li.innerHTML = `
+          <input type="checkbox" ${task.completed ? 'checked' : ''} data-id="${task.id}" />
+          <div class="task-content">
+            <div class="task-time">${task.time || 'Custom'}</div>
+            <input class="task-name ${task.completed ? 'done' : ''}" value="${escapeAttr(task.name)}" data-id="${task.id}" />
+          </div>
+          ${!task.fixed ? `<div class="task-actions"><button class="icon-btn del-task" data-id="${task.id}" title="Delete">✕</button></div>` : ''}
+        `;
+        list.appendChild(li);
+      });
+
+      // bind checkboxes
+      list.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const id = e.target.dataset.id;
+          toggleTask(id, e.target.checked);
+        });
+      });
+      list.querySelectorAll('.task-name').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          renameTask(e.target.dataset.id, e.target.value);
+        });
+      });
+      list.querySelectorAll('.del-task').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          deleteCustomTask(e.target.dataset.id);
+        });
+      });
+    }
+
+    function escapeAttr(s) {
+      return String(s).replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    }
+
+    function toggleTask(id, completed) {
+      const day = ensureDay(currentDate);
+      let task = day.tasks.find(t => t.id === id) || day.customTasks.find(t => t.id === id);
+      if (task) {
+        task.completed = completed;
+        saveState();
+        renderDaily();
+      }
+    }
+
+    function renameTask(id, name) {
+      const day = ensureDay(currentDate);
+      let task = day.tasks.find(t => t.id === id) || day.customTasks.find(t => t.id === id);
+      if (task) {
+        task.name = name;
+        saveState();
+      }
+    }
+
+    function deleteCustomTask(id) {
+      const day = ensureDay(currentDate);
+      day.customTasks = day.customTasks.filter(t => t.id !== id);
+      saveState();
+      renderDaily();
+      showToast('Task removed');
+    }
+
+    function addCustomTask() {
+      const input = document.getElementById('newTaskName');
+      const name = input.value.trim();
+      if (!name) return;
+      const day = ensureDay(currentDate);
+      day.customTasks.push({
+        id: 'custom-' + Date.now(),
+        time: '',
+        name,
+        completed: false,
+        category: 'other',
+        habitKey: null,
+        hours: 0,
+        fixed: false
+      });
+      input.value = '';
+      saveState();
+      renderDaily();
+      showToast('Task added');
+    }
+
+    function saveDailyFields() {
+      const day = ensureDay(currentDate);
+      day.priorities = [
+        document.getElementById('pri1').value,
+        document.getElementById('pri2').value,
+        document.getElementById('pri3').value
+      ];
+      day.achievements = document.getElementById('achievements').value;
+      day.improve = document.getElementById('improve').value;
+      day.notes = document.getElementById('notes').value;
+      saveState();
+    }
+
+    // ========== WEEKLY ==========
+    function renderWeekly() {
+      if (!currentWeekStart) currentWeekStart = getWeekStart(currentDate || formatDate(new Date()));
+      const week = ensureWeek(currentWeekStart);
+      const dates = getWeekDates(currentWeekStart);
+      document.getElementById('weekLabel').textContent =
+        formatDisplay(dates[0]) + ' – ' + formatDisplay(dates[6]);
+
+      document.getElementById('weekGoals').value = week.goals || '';
+      document.getElementById('weekReflection').value = week.reflection || '';
+
+      const s = weekStats(currentWeekStart);
+      document.getElementById('weekSkillH').textContent = s.skillH.toFixed(1) + 'h';
+      document.getElementById('weekUniH').textContent = s.uniH.toFixed(1) + 'h';
+      document.getElementById('weekEngH').textContent = s.engH.toFixed(1) + 'h';
+      document.getElementById('weekEx').textContent = s.ex + '/' + s.days;
+      document.getElementById('weekQuran').textContent = s.quran + '/' + s.days;
+      document.getElementById('weekDone').textContent = s.done;
+      document.getElementById('weekTodo').textContent = s.todo;
+      document.getElementById('weekPct').textContent = s.pct + '%';
+      document.getElementById('weekProgressBar').style.width = s.pct + '%';
+
+      const list = document.getElementById('weekDaysList');
+      list.innerHTML = '';
+      dates.filter(isInRange).forEach(d => {
+        const ds = dayStats(d);
+        const div = document.createElement('div');
+        div.className = 'stat-row';
+        div.style.cursor = 'pointer';
+        div.innerHTML = `<span>${formatDisplay(d)} · ${weekdayName(d).slice(0,3)}</span>
+          <span class="stat-value">${ds.done}/${ds.total} (${ds.pct}%)</span>`;
+        div.onclick = () => { currentDate = d; navigateTo('daily'); };
+        list.appendChild(div);
+      });
+    }
+
+    function saveWeekFields() {
+      const week = ensureWeek(currentWeekStart);
+      week.goals = document.getElementById('weekGoals').value;
+      week.reflection = document.getElementById('weekReflection').value;
+      saveState();
+    }
+
+    // ========== MONTHLY ==========
+    function renderMonthly() {
+      if (!currentMonth) currentMonth = getMonthKey(currentDate || formatDate(new Date()));
+      if (currentMonth < '2026-12') currentMonth = '2026-12';
+      if (currentMonth > '2027-12') currentMonth = '2027-12';
+
+      const [y, m] = currentMonth.split('-').map(Number);
+      const monthName = new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      document.getElementById('monthLabel').textContent = monthName;
+      document.getElementById('monthSkillBadge').textContent = getActiveSkill(currentMonth + '-15');
+
+      const monthData = ensureMonth(currentMonth);
+      document.getElementById('monthGoals').value = monthData.goals || '';
+      document.getElementById('monthImportant').value = monthData.important || '';
+      document.getElementById('monthAchievements').value = monthData.achievements || '';
+      document.getElementById('monthReflection').value = monthData.reflection || '';
+
+      const ms = monthStats(currentMonth);
+      document.getElementById('monthStudyH').textContent = ms.studyH.toFixed(1) + 'h';
+      document.getElementById('monthSkillH').textContent = ms.skillH.toFixed(1) + 'h';
+      document.getElementById('monthUniH').textContent = ms.uniH.toFixed(1) + 'h';
+      document.getElementById('monthHabitPct').textContent = ms.habitPct + '%';
+      document.getElementById('monthHabitBar').style.width = ms.habitPct + '%';
+
+      // calendar grid
+      const grid = document.getElementById('monthCalGrid');
+      grid.innerHTML = '';
+      ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(h => {
+        const el = document.createElement('div');
+        el.className = 'cal-header';
+        el.textContent = h;
+        grid.appendChild(el);
+      });
+      const first = new Date(y, m - 1, 1);
+      let startDay = first.getDay(); // 0=Sun
+      startDay = startDay === 0 ? 6 : startDay - 1; // Mon=0
+      for (let i = 0; i < startDay; i++) {
+        const el = document.createElement('div');
+        el.className = 'cal-day empty';
+        grid.appendChild(el);
+      }
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const todayStr = formatDate(new Date());
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ds = `${currentMonth}-${String(day).padStart(2,'0')}`;
+        const el = document.createElement('div');
+        el.className = 'cal-day';
+        el.textContent = day;
+        if (!isInRange(ds)) {
+          el.classList.add('empty');
+          el.style.opacity = '0.35';
+        } else {
+          const st = dayStats(ds);
+          if (st.pct === 100 && st.total > 0) el.classList.add('complete');
+          else if (st.done > 0) el.classList.add('partial');
+          if (ds === todayStr) el.classList.add('today');
+          if (ds === currentDate) el.classList.add('selected');
+          el.onclick = () => { currentDate = ds; navigateTo('daily'); };
+        }
+        grid.appendChild(el);
+      }
+    }
+
+    function saveMonthFields() {
+      const m = ensureMonth(currentMonth);
+      m.goals = document.getElementById('monthGoals').value;
+      m.important = document.getElementById('monthImportant').value;
+      m.achievements = document.getElementById('monthAchievements').value;
+      m.reflection = document.getElementById('monthReflection').value;
+      saveState();
+    }
+
+    // ========== HABITS ==========
+    function renderHabits() {
+      if (!currentHabitMonth) currentHabitMonth = getMonthKey(currentDate || formatDate(new Date()));
+      const [y, m] = currentHabitMonth.split('-').map(Number);
+      document.getElementById('habitMonthLabel').textContent =
+        new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+      const ms = monthStats(currentHabitMonth);
+      document.getElementById('habitMonthPct').textContent = ms.habitPct + '%';
+      document.getElementById('habitMonthBar').style.width = ms.habitPct + '%';
+
+      const container = document.getElementById('habitTracker');
+      container.innerHTML = '';
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const dates = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${currentHabitMonth}-${String(d).padStart(2,'0')}`;
+        if (isInRange(ds)) dates.push(ds);
+      }
+
+      HABITS.forEach(habit => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        let doneCount = 0;
+        const cells = dates.map(ds => {
+          const day = ensureDay(ds);
+          const tasks = getDayTasks(day);
+          const completed = tasks.some(t => t.habitKey === habit.key && t.completed);
+          if (completed) doneCount++;
+          return `<div class="habit-cell ${completed ? 'done' : ''}" data-date="${ds}" data-habit="${habit.key}" title="${ds}">
+            ${parseDate(ds).getDate()}
+          </div>`;
+        }).join('');
+        const pct = dates.length ? Math.round(doneCount / dates.length * 100) : 0;
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+            <h3 style="margin:0;font-size:0.9rem;">${habit.label}</h3>
+            <span class="stat-value">${doneCount}/${dates.length} (${pct}%)</span>
+          </div>
+          <div class="habit-grid">${cells}</div>
+        `;
+        container.appendChild(card);
+      });
+
+      // click to toggle habit for a day
+      container.querySelectorAll('.habit-cell').forEach(cell => {
+        cell.addEventListener('click', () => {
+          const ds = cell.dataset.date;
+          const key = cell.dataset.habit;
+          const day = ensureDay(ds);
+          const tasks = getDayTasks(day);
+          const related = tasks.filter(t => t.habitKey === key);
+          if (related.length) {
+            const allDone = related.every(t => t.completed);
+            related.forEach(t => { t.completed = !allDone; });
+            saveState();
+            renderHabits();
+          }
+        });
+      });
+    }
+
+    // ========== CALENDAR ==========
+    function renderCalendar() {
+      const container = document.getElementById('yearOverview');
+      container.innerHTML = '';
+      for (let m = 1; m <= 12; m++) {
+        const mk = `2027-${String(m).padStart(2,'0')}`;
+        const name = new Date(2027, m - 1, 1).toLocaleDateString('en-US', { month: 'short' });
+        const ms = monthStats(mk);
+        const div = document.createElement('div');
+        div.className = 'stat-row';
+        div.style.cursor = 'pointer';
+        div.innerHTML = `<span>${name} 2027 · ${getActiveSkill(mk + '-15')}</span>
+          <span class="stat-value">${ms.habitPct}% habits</span>`;
+        div.onclick = () => {
+          currentMonth = mk;
+          navigateTo('monthly');
+        };
+        container.appendChild(div);
+      }
+      // also Dec 2026
+      const div26 = document.createElement('div');
+      div26.className = 'stat-row';
+      div26.style.cursor = 'pointer';
+      const ms26 = monthStats('2026-12');
+      div26.innerHTML = `<span>Dec 2026 (partial)</span><span class="stat-value">${ms26.habitPct}% habits</span>`;
+      div26.onclick = () => { currentMonth = '2026-12'; navigateTo('monthly'); };
+      container.insertBefore(div26, container.firstChild);
+    }
+
+    // ========== PROFILE ==========
+    function renderProfile() {
+      document.getElementById('phase3SkillName').value = state.phase3Skill || 'My New Skill';
+    }
+
+    // ========== EXPORT / IMPORT ==========
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `my-2027-life-planner-backup-${formatDate(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Data exported');
+    }
+
+    function importData(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.days) {
+            state = Object.assign(state, data);
+            saveState();
+            showToast('Data imported successfully');
+            navigateTo('dashboard');
+          } else {
+            showToast('Invalid backup file');
+          }
+        } catch (err) {
+          showToast('Import failed');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAll() {
+      if (!confirm('Reset ALL data? This cannot be undone. Export first if needed.')) return;
+      state = { phase3Skill: 'My New Skill', days: {}, weeks: {}, months: {} };
+      saveState();
+      showToast('All data reset');
+      navigateTo('dashboard');
+    }
+
+    // ========== EVENT BINDINGS ==========
+    function bindEvents() {
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => navigateTo(btn.dataset.view));
+      });
+
+      document.getElementById('prevDay').onclick = () => {
+        const n = addDays(currentDate, -1);
+        if (isInRange(n)) { currentDate = n; renderDaily(); }
+      };
+      document.getElementById('nextDay').onclick = () => {
+        const n = addDays(currentDate, 1);
+        if (isInRange(n)) { currentDate = n; renderDaily(); }
+      };
+      document.getElementById('dailyDatePicker').onchange = (e) => {
+        if (isInRange(e.target.value)) { currentDate = e.target.value; renderDaily(); }
+      };
+      document.getElementById('addTaskBtn').onclick = addCustomTask;
+      document.getElementById('newTaskName').onkeydown = (e) => {
+        if (e.key === 'Enter') addCustomTask();
+      };
+
+      ['pri1','pri2','pri3','achievements','improve','notes'].forEach(id => {
+        document.getElementById(id).addEventListener('change', saveDailyFields);
+        document.getElementById(id).addEventListener('blur', saveDailyFields);
+      });
+
+      document.getElementById('prevWeek').onclick = () => {
+        currentWeekStart = addDays(currentWeekStart, -7);
+        renderWeekly();
+      };
+      document.getElementById('nextWeek').onclick = () => {
+        currentWeekStart = addDays(currentWeekStart, 7);
+        renderWeekly();
+      };
+      document.getElementById('weekGoals').addEventListener('change', saveWeekFields);
+      document.getElementById('weekReflection').addEventListener('change', saveWeekFields);
+
+      document.getElementById('prevMonth').onclick = () => {
+        let [y, m] = currentMonth.split('-').map(Number);
+        m--; if (m < 1) { m = 12; y--; }
+        currentMonth = `${y}-${String(m).padStart(2,'0')}`;
+        renderMonthly();
+      };
+      document.getElementById('nextMonth').onclick = () => {
+        let [y, m] = currentMonth.split('-').map(Number);
+        m++; if (m > 12) { m = 1; y++; }
+        currentMonth = `${y}-${String(m).padStart(2,'0')}`;
+        renderMonthly();
+      };
+      ['monthGoals','monthImportant','monthAchievements','monthReflection'].forEach(id => {
+        document.getElementById(id).addEventListener('change', saveMonthFields);
+      });
+
+      document.getElementById('prevHabitMonth').onclick = () => {
+        let [y, m] = currentHabitMonth.split('-').map(Number);
+        m--; if (m < 1) { m = 12; y--; }
+        currentHabitMonth = `${y}-${String(m).padStart(2,'0')}`;
+        renderHabits();
+      };
+      document.getElementById('nextHabitMonth').onclick = () => {
+        let [y, m] = currentHabitMonth.split('-').map(Number);
+        m++; if (m > 12) { m = 1; y++; }
+        currentHabitMonth = `${y}-${String(m).padStart(2,'0')}`;
+        renderHabits();
+      };
+
+      document.getElementById('jumpBtn').onclick = () => {
+        const v = document.getElementById('jumpDate').value;
+        if (isInRange(v)) { currentDate = v; navigateTo('daily'); }
+      };
+
+      document.getElementById('phase3SkillName').addEventListener('change', (e) => {
+        state.phase3Skill = e.target.value.trim() || 'My New Skill';
+        saveState();
+        showToast('Phase 3 skill name updated');
+      });
+
+      document.getElementById('exportBtn').onclick = exportData;
+      document.getElementById('exportBtn2').onclick = exportData;
+      document.getElementById('importBtn').onclick = () => document.getElementById('importFile').click();
+      document.getElementById('importBtn2').onclick = () => document.getElementById('importFile').click();
+      document.getElementById('importFile').onchange = (e) => {
+        if (e.target.files[0]) importData(e.target.files[0]);
+        e.target.value = '';
+      };
+      document.getElementById('resetBtn').onclick = resetAll;
+    }
+
+    // ========== PWA INSTALL ==========
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').classList.add('show');
+    });
+    document.getElementById('installBtn').onclick = async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBanner').classList.remove('show');
+    };
+    document.getElementById('dismissInstall').onclick = () => {
+      document.getElementById('installBanner').classList.remove('show');
+    };
+
+    // ========== INIT ==========
+    function init() {
+      loadState();
+      initAllDatesCheck();
+      const today = formatDate(new Date());
+      currentDate = isInRange(today) ? today : START_DATE;
+      currentWeekStart = getWeekStart(currentDate);
+      currentMonth = getMonthKey(currentDate);
+      currentHabitMonth = currentMonth;
+      bindEvents();
+      renderDashboard();
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
+    function initAllDatesCheck() {
+      const all = getAllDates();
+      console.log('Total dates in planner:', all.length, '(expected 377)');
+      // Ensure first and last exist
+      ensureDay(START_DATE);
+      ensureDay(END_DATE);
+    }
+
+    init();
+  </script>
+</body>
+</html>
+EOF
